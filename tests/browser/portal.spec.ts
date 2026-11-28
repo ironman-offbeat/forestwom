@@ -328,3 +328,13 @@ test("anonymous reviewer routes are blocked and cannot request case records", as
   ).toBeVisible();
   expect(actions.every((a) => a === "session")).toBe(true);
 });
+
+test('refreshing a changed review discards the old imported preview',async({page})=>{
+ let revision=0;
+ const record:any={id:'case_12345',name:'변경 시험',state:'submitted',originals:[{id:'pdf_12345',name:'a.pdf',hash:'a'.repeat(64),size:100,type:'application/pdf'}],versions:[],notification:{state:'sent'}};
+ await page.route('**/api/requests',route=>{const b=route.request().postDataJSON();return route.fulfill({json:b.action==='session'?{admin:true}:b.action==='health'?{slack:true}:{...record,review:{revision}}});});
+ await page.goto('/#/admin/case_12345');
+ const result={schemaVersion:1,requestId:record.id,originals:record.originals,summary:'이전 미리보기',reviewer:'AI',reviewedAt:'2026-11-28',findings:[],holds:[],lawConfirmed:false,lawCheckedAt:'',lawNote:''};
+ await page.getByLabel('또는 JSON 붙여넣기').fill(JSON.stringify(result));await page.getByRole('button',{name:'분석 결과 검증·가져오기'}).click();await expect(page.getByText('이전 미리보기',{exact:true})).toBeVisible();revision=1;
+ await page.getByRole('button',{name:'새로고침',exact:true}).click();await expect(page.getByText('이전 미리보기',{exact:true})).toHaveCount(0);await expect(page.getByLabel('또는 JSON 붙여넣기')).toHaveValue('');
+});

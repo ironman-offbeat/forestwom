@@ -31,8 +31,9 @@ export default function AnalysisImport({ record }: { record: CaseRecord }) {
     setReady(true);
   }, [key, basis]);
   useEffect(() => {
-    if (!ready || recovery !== null || !raw) return;
+    if (!ready || recovery !== null) return;
     try {
+      if (!raw) { localStorage.removeItem(key); return; }
       writeDraft(key, basis, raw);
       setMessage(
         "입력 내용이 이 기기에 임시 저장되었습니다. 보관 기간은 7일이며 공개되지 않습니다.",

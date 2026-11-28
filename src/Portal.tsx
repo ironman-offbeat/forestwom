@@ -514,7 +514,7 @@ function Admin({ id }: { id?: string }) {
                 </button>
               </section>
               <RequestMaterials record={c} onSaved={setCase} />
-              <AnalysisImport record={c} />
+              <AnalysisImport key={JSON.stringify([c.id, c.sourceRevision, c.review?.revision, c.originals])} record={c} />
               {!!c.versions.length && (
                 <section className="card">
                   <h2>보관된 결과 버전</h2>
